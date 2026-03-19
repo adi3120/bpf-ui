@@ -1,25 +1,19 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import BPFCodeExplorer from "./BPFCodeExplorer";
+import BPFArchDiagram from "./BPFArchDiagram";
 
-function App() {
+export default function App() {
+  const [view, setView] = useState("explorer");
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <div style={{ padding: 10 }}>
+        <button onClick={() => setView("explorer")}>Explorer</button>
+        <button onClick={() => setView("arch")}>Architecture</button>
+      </div>
+
+      {view === "explorer" && <BPFCodeExplorer />}
+      {view === "arch" && <BPFArchDiagram />}
     </div>
   );
 }
-
-export default App;
