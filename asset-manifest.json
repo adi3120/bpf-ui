@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/bpf-ui/static/css/main.e6c13ad2.css",
+    "main.js": "/bpf-ui/static/js/main.10dc8842.js",
+    "static/js/453.f0f22dbb.chunk.js": "/bpf-ui/static/js/453.f0f22dbb.chunk.js",
+    "index.html": "/bpf-ui/index.html",
+    "main.e6c13ad2.css.map": "/bpf-ui/static/css/main.e6c13ad2.css.map",
+    "main.10dc8842.js.map": "/bpf-ui/static/js/main.10dc8842.js.map",
+    "453.f0f22dbb.chunk.js.map": "/bpf-ui/static/js/453.f0f22dbb.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e6c13ad2.css",
+    "static/js/main.10dc8842.js"
+  ]
+}
