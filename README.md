@@ -1,70 +1,449 @@
-# Getting Started with Create React App
+# ⚡ BPF Packet Filtering Playground
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+### Kernel-Level Packet Filtering + Interactive Visualization UI
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## 🚀 Overview
 
-### `npm start`
+This project is a **deep dive into Linux networking internals** using:
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+* 🧠 **Classic BPF (C, raw sockets, kernel filtering)**
+* 🌐 **Interactive React Visualization UI**
+* 🔬 **Real packet capture + conceptual understanding**
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 🌐 Live Demo (React UI)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+👉 **Try it here:**
+🔗 https://adi3120.github.io/bpf-ui/
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🧠 What is the React App?
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The React app is a **visual learning and debugging interface** for BPF.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+It helps you understand:
 
-### `npm run eject`
+* How packets flow inside Linux
+* How BPF instructions are executed
+* What happens before `recv()` gets data
+* Why packets are dropped or accepted
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 🎯 What the UI Shows
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### 🔍 1. BPF Code Explorer
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+* Step-by-step breakdown of BPF instructions
+* Visual mapping of:
 
-## Learn More
+  * Ethernet fields
+  * IP headers
+  * TCP fields
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+👉 Helps answer:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+> “What does this BPF instruction actually do?”
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### 🧠 2. Architecture Diagram
 
-### Analyzing the Bundle Size
+* Kernel vs Userspace separation
+* Packet journey visualization
+* Socket + BPF interaction
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+### ⚡ 3. Interactive Learning
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+* Switch between views
+* Understand flow without reading raw code
+* Built for **intuition, not just syntax**
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## 🧩 System Architecture
 
-### Deployment
+```mermaid
+flowchart TD
+    A[Browser UI React] -->|Visualizes| B[Conceptual BPF Flow]
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+    C[Network Interface Card] --> D[Linux Kernel]
+    D --> E[sk_buff]
+    E --> F[BPF Filter]
+    F -->|ACCEPT| G[Socket Queue]
+    F -->|DROP| H[Packet Discarded]
+    G --> I[recv]
+    I --> J[C Program Output]
+```
 
-### `npm run build` fails to minify
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## 🔥 Core Idea
+
+> The React app does NOT capture packets —
+> it explains and visualizes what your C program is doing internally.
+
+---
+
+## 🧠 Why this UI is powerful
+
+Without UI:
+
+* BPF looks like cryptic bytecode 😵
+
+With UI:
+
+* You see **decision flow visually**
+* You understand **packet offsets instantly**
+* You connect **code ↔ real packets**
+
+---
+
+## 🧩 Backend (C Programs)
+
+### 🔹 TCP HTTP Filter
+
+📄 
+
+Captures:
+
+* IPv4
+* TCP
+* Destination Port 80
+
+---
+
+### 🔹 ICMP Targeted Filter
+
+📄 
+
+Captures:
+
+* IPv4
+* ICMP
+* Destination IP `10.197.226.10`
+
+---
+
+## ⚙️ How Everything Connects
+
+```mermaid
+flowchart LR
+    A[C BPF Program] --> B[Kernel BPF Execution]
+    B --> C[Filtered Packets]
+    C --> D[Terminal Output]
+
+    E[React UI] --> F[Visual Explanation]
+    F --> G[Human Understanding]
+```
+
+---
+
+## 🛠️ How to Use This Project
+
+---
+
+### 🔧 1. Compile Programs
+
+```bash
+gcc -Wall -O2 -o bpf_filter tcp_port80_filter.c
+gcc -Wall -O2 -o pktmon ipv4_icmp_bpf_filter.c
+```
+
+---
+
+### ▶️ 2. Run TCP Filter
+
+```bash
+sudo ./bpf_filter
+```
+
+---
+
+### ▶️ 3. Run ICMP Filter
+
+```bash
+sudo ./pktmon
+```
+
+---
+
+### 🧪 4. Generate Traffic
+
+#### HTTP Traffic
+
+```bash
+curl http://<your-ip>
+```
+
+#### ICMP Traffic
+
+```bash
+ping 10.197.226.10
+```
+
+---
+
+### 🌐 5. Open UI
+
+```text
+https://adi3120.github.io/bpf-ui/
+```
+
+👉 Use it alongside terminal output
+
+---
+
+## 🔄 Real Workflow (Recommended)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI
+    participant Terminal
+    participant Kernel
+
+    User->>Terminal: Run BPF program
+    User->>Network: Generate traffic
+    Kernel->>Terminal: Send filtered packets
+    User->>UI: Understand flow visually
+```
+
+---
+
+## 🔥 What You Learn
+
+* How Linux processes packets internally
+* Where BPF executes (kernel space)
+* Difference between:
+
+  * SYN vs PSH vs FIN
+* Why filtering in kernel is efficient
+
+---
+
+## ⚠️ Important Notes
+
+* UI is **educational only**
+* C program is **actual packet capture**
+* GitHub Pages cannot access your private server
+
+---
+
+## 🚀 Future Vision
+
+* 🔴 Live packet streaming to UI
+* 🔥 eBPF upgrade
+* 📊 Real-time dashboards
+* 🛡️ Intrusion detection system
+
+---
+
+## 💡 Final Thought
+
+> This project bridges the gap between
+> **“I wrote a filter”**
+> and
+> **“I understand how Linux processes packets.”**
+
+---
+
+## ⭐ If this helped you
+
+Star the repo ⭐
+Build something crazy with it 🚀
+
+---
+
+
+## 🧠 How It Works
+
+### 🔄 End-to-End Flow
+
+```mermaid
+flowchart TD
+    A[NIC Hardware] --> B[Kernel Network Stack]
+    B --> C[sk_buff created]
+    C --> D[BPF Filter Executes]
+    D -->|ACCEPT| E[Socket Receive Queue]
+    D -->|DROP| F[Packet Destroyed]
+    E --> G[recv syscall]
+    G --> H[Userspace Buffer]
+    H --> I[Parsed + Printed]
+```
+
+---
+
+## ⚡ BPF Decision Tree (TCP Filter)
+
+```mermaid
+flowchart TD
+    A[EtherType == IPv4?] -->|No| DROP
+    A -->|Yes| B[Protocol == TCP?]
+    B -->|No| DROP
+    B -->|Yes| C[Dest Port == 80?]
+    C -->|No| DROP
+    C -->|Yes| ACCEPT
+```
+
+---
+
+## ⚡ BPF Decision Tree (ICMP Filter)
+
+```mermaid
+flowchart TD
+    A[EtherType == IPv4?] -->|No| DROP
+    A -->|Yes| B[Protocol == ICMP?]
+    B -->|No| DROP
+    B -->|Yes| C[Dest IP == 10.197.226.10?]
+    C -->|No| DROP
+    C -->|Yes| ACCEPT
+```
+
+---
+
+## 🧠 Architecture (CRITICAL CONCEPT)
+
+```mermaid
+flowchart LR
+    subgraph Userspace
+        U1[C Program]
+        U2[Buffer]
+    end
+
+    subgraph Kernel
+        K1[Socket]
+        K2[BPF Filter]
+        K3[sk_buff]
+    end
+
+    subgraph Hardware
+        H1[NIC]
+    end
+
+    H1 --> K3 --> K2 --> K1 --> U2
+    U1 -->|syscalls| K1
+```
+
+---
+
+## 🔥 Key Insight
+
+> **BPF runs inside the kernel BEFORE packets reach your application**
+
+👉 This means:
+
+* 🚀 Zero unnecessary copies
+* ⚡ High performance
+* 🔒 Safe (verified bytecode)
+
+---
+
+## 📊 Example Output
+
+```
+Packet #1
+IPv4: 10.1.1.2 → 10.197.226.10
+TCP: port 54321 → port 80
+Flags: [SYN]
+```
+
+---
+
+## 🌐 Web UI
+
+Your UI shows:
+
+* 📦 Packet flow diagrams
+* 🧠 BPF instruction breakdown
+* 🔍 Kernel internals visualization
+
+---
+
+## 🚀 Deployment
+
+### Local Server (Offline)
+
+```bash
+python3 -m http.server 3000
+```
+
+---
+
+### GitHub Pages
+
+```bash
+npm run deploy
+```
+
+---
+
+### Public URL
+
+[BPF Explanation and architecture - React APP](https://adi3120.github.io/bpf-ui/)
+
+---
+
+## ⚠️ Important Notes
+
+* Requires:
+
+  * `sudo` or `CAP_NET_RAW`
+* Works on:
+
+  * Linux only (uses `AF_PACKET`)
+* Assumes:
+
+  * Standard IP header (no options)
+
+---
+
+## 🧠 Learning Outcomes
+
+After this project you understand:
+
+* ✅ Raw sockets
+* ✅ Kernel packet flow
+* ✅ Classic BPF internals
+* ✅ Memory boundaries (user vs kernel)
+* ✅ Packet parsing in C
+
+---
+
+## 🚀 Future Improvements
+
+* 🔥 eBPF version (XDP-level filtering)
+* 📊 Live dashboard (C → WebSocket → UI)
+* 🛡️ Intrusion detection system
+* 📡 Packet replay + simulation
+
+---
+
+## 🧩 Tech Stack
+
+* C (Linux networking)
+* Classic BPF
+* React (UI)
+* GitHub Pages
+
+---
+
+## 💡 Final Thought
+
+> This project is not just packet filtering —
+> it’s understanding how Linux **thinks about networking internally**
+
+---
+
+## ⭐ If you liked this
+
+Give it a star ⭐ and build something crazy with it.
+
+---
+
